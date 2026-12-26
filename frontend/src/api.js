@@ -1,6 +1,15 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+import { demoRequest } from "./demoApi";
+
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+const API_BASE_URL = DEMO_MODE
+  ? "Browser Demo Mode (localStorage)"
+  : import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 export async function apiRequest(path, options = {}) {
+  if (DEMO_MODE) {
+    return demoRequest(path, options);
+  }
+
   const { method = "GET", token, body } = options;
   const headers = {
     "Content-Type": "application/json"
@@ -25,4 +34,4 @@ export async function apiRequest(path, options = {}) {
   return data;
 }
 
-export { API_BASE_URL };
+export { API_BASE_URL, DEMO_MODE };

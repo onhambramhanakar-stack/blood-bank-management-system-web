@@ -2,7 +2,7 @@ import React from "react";
 import { useEffect, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
-import { API_BASE_URL, apiRequest } from "./api";
+import { API_BASE_URL, DEMO_MODE, apiRequest } from "./api";
 
 const STORAGE_KEY = "lifeflow-session";
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
@@ -468,6 +468,32 @@ function AuthPage({ mode, onAuth }) {
           <strong>Demo admin</strong>
           <span>Email: admin@lifeflow.com</span>
           <span>Password: admin123</span>
+          {DEMO_MODE ? (
+            <button
+              className="secondary-button"
+              type="button"
+              style={{ marginTop: "8px", width: "100%" }}
+              onClick={async () => {
+                setLoading(true);
+                setError("");
+                try {
+                  const response = await apiRequest("/auth/login", {
+                    method: "POST",
+                    body: { email: "admin@lifeflow.com", password: "admin123" }
+                  });
+                  onAuth({ token: response.token, user: response.user });
+                  navigate("/", { replace: true });
+                } catch (requestError) {
+                  setError(requestError.message);
+                } finally {
+                  setLoading(false);
+                }
+              }}
+              disabled={loading}
+            >
+              One-Click Demo Admin Login
+            </button>
+          ) : null}
         </div>
       </section>
     </div>
@@ -636,7 +662,9 @@ function Dashboard({ session, onLogout }) {
             <h1>{navItems.find((item) => item.id === activeSection)?.label || "Overview"}</h1>
           </div>
           <div className="topbar-actions">
-            <span className="status-pill">Connected to Node + MySQL</span>
+            <span className="status-pill">
+              {DEMO_MODE ? "Demo Mode (Browser Storage)" : "Connected to Node + MySQL"}
+            </span>
             <button className="secondary-button" type="button" onClick={loadWorkspace}>
               Refresh Data
             </button>
